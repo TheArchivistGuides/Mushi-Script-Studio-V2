@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mushi Script Studio v2.5</title>
+<style>
+:root{
+  --bg:#11100f;
+  --panel:#1c1915;
+  --panel2:#28231d;
+  --text:#f1eadc;
+  --muted:#b8ad9b;
+  --grid:rgba(255,255,255,.065);
+  --wire:#e56b2f;
+  --origin:#55c98f;
+  --condition:#e58a73;
+  --dialogue:#70c4e0;
+  --option:#38b8bc;
+  --action:#d6b447;
+  --wait:#b66ad1;
+  --bounce:#44484f;
+  --randomiser:#6c6f78;
+  --comment:rgba(220,220,220,.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;}
+header{height:54px;padding:12px 16px;background:linear-gradient(90deg,#111,#2a1b12);border-bottom:1px solid #3a322a;}
+header h1{margin:0;color:#f1c75d;font-size:21px;}
+header p{margin:3px 0 0;color:var(--muted);font-size:12px;}
+.app{display:grid;grid-template-columns:320px 1fr;height:calc(100vh - 54px);}
+
+.sidebar{background:var(--panel);border-right:1px solid #3a322a;padding:14px;overflow-y:auto;}
+.card{background:var(--panel2);border:1px solid #3a322a;border-radius:10px;padding:12px;margin-bottom:12px;}
+.card h3{margin:0 0 8px;color:#f1c75d;font-size:15px;}
+label{display:block;margin:10px 0 5px;color:#f1c75d;font-size:13px;}
+select,input,textarea{width:100%;background:#100d0a;color:var(--text);border:1px solid #4b3b2f;border-radius:7px;padding:9px;font-size:14px;}
+textarea{min-height:78px;resize:vertical;}
+button{width:100%;margin-top:10px;padding:11px;border:0;border-radius:8px;font-weight:bold;font-size:15px;cursor:pointer;color:#1b1306;background:linear-gradient(#f1c75d,#aa7828);}
+button.secondary{background:linear-gradient(#813128,#4f1914);color:var(--text);} 
+.button-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.quick-grid button{margin-top:0;padding:9px 8px;font-size:13px;}
+.quick-note{font-size:12px;color:var(--muted);line-height:1.35;margin:8px 0 10px;}
+.qa-section{border-top:1px solid #3a322a;padding-top:9px;margin-top:9px;}
+.qa-section:first-of-type{border-top:0;padding-top:0;margin-top:0;}
+.qa-label{font-size:11px;color:#f1c75d;text-transform:uppercase;letter-spacing:.06em;margin:0 0 6px;opacity:.9;}
+.qa-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.qa-row.single{grid-template-columns:1fr;}
+.qa-row.three{grid-template-columns:1fr 1fr 1fr;}
+.qa-row button{margin-top:0;padding:9px 8px;font-size:12px;}
+.qa-row .danger{background:linear-gradient(#a33a31,#641d17);}
+.qa-row .utility{background:linear-gradient(#584638,#2f251e);color:var(--text);border:1px solid #6a5544;}
+.qa-row .primary-action{background:linear-gradient(#f1c75d,#aa7828);color:#1b1306;}
+.zoom-status{margin-top:8px;color:var(--muted);font-size:12px;text-align:center;}
+.small{font-size:12px;line-height:1.45;color:var(--muted);}
+.tabbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.tab-btn{margin:0;padding:9px;font-size:12px;background:#18130f;color:var(--text);border:1px solid #4b3b2f;}
+.tab-btn.active{background:linear-gradient(#f1c75d,#aa7828);color:#1b1306;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.howto{font-size:12px;line-height:1.5;color:var(--muted);}
+.howto h3{font-size:14px;margin:12px 0 6px;color:#f1c75d;}
+.howto h4{font-size:12px;margin:10px 0 4px;color:#f1c75d;}
+.howto ul{margin:5px 0 10px 18px;padding:0;}
+.howto li{margin-bottom:4px;}
+.log-panel{font-size:12px;color:var(--muted);line-height:1.4;}
+.log-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.log-actions button{margin-top:0;padding:9px 8px;font-size:12px;}
+.log-list{display:grid;gap:8px;max-height:58vh;overflow-y:auto;padding-right:2px;}
+.log-empty{color:var(--muted);font-size:12px;border:1px dashed #4b3b2f;border-radius:8px;padding:10px;text-align:center;}
+.log-entry{border:1px solid #3a322a;background:#18130f;border-radius:8px;padding:8px;white-space:pre-line;}
+.log-time{display:block;color:#f1c75d;font-size:11px;margin-bottom:4px;}
+.textscript-panel{font-size:12px;color:var(--muted);line-height:1.4;}
+.textscript-panel textarea{min-height:150px;font-size:12px;line-height:1.35;font-family:Consolas,Monaco,monospace;}
+.textscript-panel .output{min-height:180px;}
+.textscript-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.textscript-actions button{margin-top:0;padding:9px 8px;font-size:12px;}
+.textscript-note{font-size:12px;color:var(--muted);border:1px dashed #4b3b2f;border-radius:8px;padding:8px;margin:8px 0;}
+
+.legend{display:grid;gap:7px;font-size:13px;color:var(--muted);}
+.legend span{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:middle;}
+.canvas-shell{position:relative;overflow:hidden;background:#0b0b0a;cursor:grab;}
+.canvas-shell.dragging{cursor:grabbing;}
+.stage{position:absolute;left:0;top:0;width:5200px;height:3000px;transform-origin:0 0;transform-origin:0 0;background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),#171614;background-size:32px 32px;}
+.wires{position:absolute;left:0;top:0;width:5200px;height:3000px;pointer-events:auto;z-index:1;}
+.wire{fill:none;stroke:var(--wire);stroke-width:4;stroke-linecap:round;pointer-events:none;}
+.wire-hit{fill:none;stroke:rgba(255,255,255,.01);stroke-width:24;stroke-linecap:round;pointer-events:all;cursor:pointer;}
+.wire-hit:hover + .wire{stroke:#f1c75d;stroke-width:5;}
+.wire.preview{stroke:#f1c75d;stroke-dasharray:8 8;pointer-events:none;}
+.node{position:absolute;width:310px;min-height:130px;border:2px solid rgba(0,0,0,.75);border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.7);overflow:visible;color:#141414;z-index:3;user-select:none;}
+.node.selected{outline:3px solid #f1c75d;box-shadow:0 0 0 5px rgba(241,199,93,.25),0 4px 10px rgba(0,0,0,.7);}
+.selection-box{position:absolute;border:1px solid #f1c75d;background:rgba(241,199,93,.18);pointer-events:none;z-index:10;display:none;}
+.node-title{height:30px;line-height:30px;text-align:center;font-weight:bold;border-bottom:1px solid rgba(0,0,0,.35);cursor:move;}
+.node-body{padding:10px;font-size:13px;line-height:1.35;color:#161616;}
+.node-body label{color:#111;font-weight:bold;margin:7px 0 3px;font-size:12px;}
+.node-body select,.node-body input,.node-body textarea{background:rgba(255,255,255,.72);color:#111;border:1px solid rgba(0,0,0,.3);font-size:13px;padding:6px;margin-top:3px;}
+.node-body textarea{min-height:118px;resize:vertical;}
+.node-body .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.node-body .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}
+.node-body .row{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;margin-top:5px;}
+.origin{background:linear-gradient(#61d99d,#3b946e);}
+.condition{background:linear-gradient(#ee9a83,#bd6551);}
+.dialogue{background:linear-gradient(#7ed2ee,#3f8ea9);}
+.option{background:linear-gradient(#47d1d4,#25888c);}
+.action{background:linear-gradient(#e3c45a,#a8892f);}
+.wait{background:linear-gradient(#c878df,#8a51a0);}
+.bounce{background:linear-gradient(#686d76,#383c44);color:#111;}
+.randomiser{background:linear-gradient(#8d9099,#5b5e67);color:#111;}
+.comment{background:var(--comment);color:#111;min-height:90px;border-color:rgba(240,240,240,.55);}
+.pin{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.52);border:2px solid rgba(0,0,0,.55);text-align:center;line-height:14px;font-size:12px;font-weight:bold;cursor:crosshair;z-index:5;color:#111;}
+.pin.input{left:-10px;top:55px;}
+.pin.output{right:-10px;top:55px;}
+.pin.true{right:-10px;top:50px;}
+.pin.false{right:-10px;top:92px;}
+.pin:hover{background:#fff;box-shadow:0 0 0 4px rgba(241,199,93,.35);}
+.pin-label{position:absolute;right:14px;font-size:12px;font-weight:bold;color:rgba(0,0,0,.65);}
+.pin-label.output{top:55px;}
+.pin-label.true{top:49px;}
+.pin-label.false{top:91px;}
+.context-menu{position:fixed;z-index:20;background:#201a15;border:1px solid #5c4938;border-radius:8px;box-shadow:0 8px 20px rgba(0,0,0,.65);min-width:230px;padding:6px;display:none;}
+.context-menu button{display:block;width:100%;margin:0;padding:9px 10px;background:transparent;color:var(--text);text-align:left;border-radius:5px;font-weight:normal;font-size:14px;}
+.context-menu button:hover{background:#3b2e23;}
+.toast{position:fixed;right:18px;bottom:18px;z-index:40;max-width:340px;background:#221a13;border:1px solid #d79b43;color:var(--text);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:13px;line-height:1.35;display:none;white-space:pre-line;}
+.checklist{white-space:pre-wrap;color:var(--muted);font-size:12px;line-height:1.45;}
+@media(max-width:850px){.app{grid-template-columns:1fr;height:calc(100vh - 54px);}.sidebar{display:none;}header{height:54px}.canvas-shell{height:calc(100vh - 54px);}}
+.currency-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:4px;}
+.mini-label{font-size:11px!important;margin:0!important;color:rgba(20,20,20,.85)!important;font-weight:bold;}
+.rank-checks{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin-top:6px;}
+.rank-checks label{font-size:12px!important;margin:0!important;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mushi Script Studio v2.5</h1>
+  <p>Offline visual script editor for Pippi Mushi scripts.</p>
+</header>
+<input id="loadFileInput" type="file" accept="application/json,.json" style="display:none;">
+<div class="app">
+  <aside class="sidebar">
+    <div class="tabbar">
+      <button id="toolsTabBtn" class="tab-btn active" type="button">Tools</button>
+      <button id="textScriptTabBtn" class="tab-btn" type="button">Text to Script</button>
+      <button id="howToTabBtn" class="tab-btn" type="button">How to Use</button>
+      <button id="logTabBtn" class="tab-btn" type="button">Log</button>
+    </div>
+    <section id="toolsTab" class="tab-panel active">
+    <div class="card">
+      <h3>File</h3>
+      <div class="qa-row">
+        <button onclick="loadBlank()" class="utility" type="button">New</button>
+        <button onclick="triggerLoadScript()" class="utility" type="button">Open</button>
+      </div>
+      <div class="qa-row">
+        <button onclick="saveScript()" class="utility" type="button">Save</button>
+        <button onclick="exportPng()" class="utility" type="button">Export PNG</button>
+      </div>
+      <div class="qa-row single">
+        <button onclick="exportLog()" class="utility" type="button">Export Log</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Edit</h3>
+      <div class="qa-row">
+        <button onclick="undo()" class="utility" type="button">Undo</button>
+        <button onclick="redo()" class="utility" type="button">Redo</button>
+      </div>
+      <div class="qa-row">
+        <button onclick="copySelectedNodes()" class="utility" type="button">Copy</button>
+        <button onclick="pasteNodes()" class="utility" type="button">Paste</button>
+      </div>
+      <div class="qa-row">
+        <button onclick="cutSelectedNodes()" class="utility" type="button">Cut</button>
+        <button onclick="duplicateSelectedNodes()" class="utility" type="button">Duplicate</button>
+      </div>
+      <div class="qa-row">
+        <button onclick="deleteSelectedNodes()" class="danger" type="button">Delete</button>
+        <button onclick="selectAllNodes()" class="utility" type="button">Select All</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Layout</h3>
+      <div class="qa-row">
+        <button onclick="autoLayoutNodes()" class="utility" type="button">Auto Layout</button>
+        <button onclick="autoConnectSelected()" class="primary-action" type="button">Auto Connect</button>
+      </div>
+      <div class="qa-row">
+        <button onclick="disconnectSelected()" class="utility" type="button">Disconnect</button>
+        <button onclick="centerToOrigin()" class="utility" type="button">Center Origin</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>View</h3>
+      <div class="qa-row three">
+        <button onclick="zoomOut()" class="utility" type="button">Zoom -</button>
+        <button onclick="resetZoom()" class="utility" type="button">Reset</button>
+        <button onclick="zoomIn()" class="utility" type="button">Zoom +</button>
+      </div>
+      <div id="zoomLabel" class="zoom-status">Zoom: 100%</div>
+    </div>
+    <div class="card">
+      <h3>Inspector</h3>
+      <div id="inspector" class="small">Select a node to edit it.</div>
+    </div>
+    <div class="card">
+      <h3>Node Colors</h3>
+      <div class="legend">
+        <div><span style="background:var(--origin)"></span>OriginNode</div>
+        <div><span style="background:var(--condition)"></span>ConditionNode</div>
+        <div><span style="background:var(--dialogue)"></span>DialogueNode</div>
+        <div><span style="background:var(--option)"></span>OptionNode</div>
+        <div><span style="background:var(--action)"></span>ActionNode</div>
+        <div><span style="background:var(--wait)"></span>WaitNode</div>
+        <div><span style="background:var(--comment)"></span>CommentNode</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Checklist</h3>
+      <div id="checklist" class="checklist"></div>
+    </div>
+    </section>
+
+    <section id="howToTab" class="tab-panel howto">
+      <div class="card">
+        <h3>How to Use</h3>
+        <h4>Navigation</h4>
+        <ul>
+          <li><b>Mouse wheel:</b> smooth zoom in/out toward the cursor.</li>
+          <li><b>Ctrl + mouse wheel:</b> faster zoom.</li>
+          <li><b>Left-click + drag empty canvas:</b> selection box, like Windows.</li>
+          <li><b>Right-click:</b> open the context menu.</li>
+          <li><b>Hold right-click + drag:</b> pan the canvas after a short safety delay.</li>
+          <li><b>Middle mouse drag:</b> optional canvas pan.</li>
+          <li><b>Center to OriginNode:</b> returns the view to the permanent OriginNode.</li>
+        </ul>
+
+        <h4>Adding Nodes</h4>
+        <ul>
+          <li><b>Right-click empty canvas:</b> open the node context menu.</li>
+          <li>Choose DialogueNode, OptionNode, ConditionNode, ActionNode, WaitNode, CommentNode, BounceNode, or RandomiserNode.</li>
+          <li><b>OriginNode</b> is created automatically and cannot be duplicated or deleted.</li>
+        </ul>
+
+        <h4>Connecting Nodes</h4>
+        <ul>
+          <li><b>Drag from a + output pin</b> to another node input pin to create a wire.</li>
+          <li><b>ConditionNode</b> has True and False output pins.</li>
+          <li><b>Click a connection line</b> to delete that connection.</li>
+        </ul>
+
+        <h4>Selecting and Moving</h4>
+        <ul>
+          <li><b>Click a node title:</b> select that node.</li>
+          <li><b>Hold Shift + click node title:</b> add or remove that node from the selection.</li>
+          <li><b>Left-click + drag empty canvas:</b> box-select multiple nodes.</li>
+          <li><b>Drag any selected node title:</b> move all selected nodes together.</li>
+          <li>Nodes are clamped inside the canvas so they do not get lost outside the grid.</li>
+        </ul>
+
+        <h4>Right-Click Menus</h4>
+        <ul>
+          <li><b>Right-click empty canvas:</b> add a new node.</li>
+          <li><b>Right-click node:</b> open node actions.</li>
+          <li><b>Duplicate This Node:</b> creates a copy offset from the original.</li>
+          <li><b>Duplicate Selected Nodes:</b> copies the selected group.</li>
+          <li><b>Delete Node:</b> deletes the right-clicked node.</li>
+          <li><b>Delete Selected Nodes:</b> deletes the selected group.</li>
+        </ul>
+
+        <h4>Left Tools Panel</h4>
+        <ul>
+          <li><b>Duplicate Selected:</b> duplicates all selected nodes except the permanent OriginNode.</li>
+          <li><b>Delete Selected:</b> deletes selected nodes and attached wires, except the OriginNode.</li>
+          <li><b>Auto Connect:</b> connects selected nodes from left to right. ConditionNodes use the TRUE output.</li>
+          <li><b>Disconnect:</b> removes all wires touching selected nodes.</li>
+          <li><b>Auto Layout:</b> arranges connected nodes from left to right.</li>
+          <li><b>Center Origin:</b> moves the view back to the OriginNode.</li>
+          <li><b>Clear Script:</b> removes all nodes except the OriginNode.</li>
+          <li><b>Select All:</b> selects every node currently on the canvas.</li>
+          <li><b>Undo / Redo:</b> moves backward or forward through recent editor changes.</li>
+          <li><b>Save Script:</b> downloads the current node layout as JSON.</li>
+          <li><b>Load Script:</b> loads a previously saved JSON script.</li>
+        </ul>
+
+        <h4>Editing Nodes</h4>
+        <ul>
+          <li><b>DialogueNode:</b> use the large text box for NPC dialogue.</li>
+          <li><b>OptionNode:</b> use the large text box for the player-facing button text.</li>
+          <li><b>ConditionNode:</b> choose a Pippi condition from the dropdown. The fields inside the node change to match the selected condition.</li>
+          <li><b>ActionNode:</b> choose action type and operator from dropdowns. Fields change based on the selected action.</li>
+        </ul>
+
+        <h4>Text to Script</h4>
+        <ul>
+          <li><b>Text to Script tab:</b> converts plain text into the colon-delimited Pippi/Mushi encoded format.</li>
+          <li><b>Translate Text:</b> encodes the input box into script text.</li>
+          <li><b>Decode Script:</b> decodes encoded script text back into readable text.</li>
+          <li><b>Add as DialogueNode:</b> creates a DialogueNode using the plain text input.</li>
+        </ul>
+
+        <h4>Log</h4>
+        <ul>
+          <li><b>Log tab:</b> stores editor notices and warning messages.</li>
+          <li><b>Export Log:</b> downloads the current log as a text file.</li>
+          <li><b>Clear Log:</b> removes all log entries.</li>
+        </ul>
+      </div>
+    </section>
+
+
+    <section id="textScriptTab" class="tab-panel textscript-panel">
+      <div class="card">
+        <h3>Text to Script</h3>
+        <div class="textscript-note">
+          This uses the local grammar encoder from grammar9.py. It converts plain text into the colon-delimited Pippi/Mushi script text format. It does not generate node graphs from natural language yet.
+        </div>
+        <label for="textScriptInput">Plain Text / Dialogue Text</label>
+        <textarea id="textScriptInput" placeholder="Example: Hello <playername>. Bring me 10 Iron Bars."></textarea>
+        <div class="textscript-actions">
+          <button id="encodeTextScriptBtn" type="button" class="primary-action">Translate Text</button>
+          <button id="decodeTextScriptBtn" type="button" class="utility">Decode Script</button>
+        </div>
+        <label for="textScriptOutput">Pippi/Mushi Script Text</label>
+        <textarea id="textScriptOutput" class="output" placeholder="Encoded or decoded output appears here."></textarea>
+        <div class="textscript-actions">
+          <button id="dialogueFromTextBtn" type="button" class="secondary">Add as DialogueNode</button>
+          <button id="clearTextScriptBtn" type="button" class="secondary danger">Clear Text</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="logTab" class="tab-panel log-panel">
+      <div class="card">
+        <h3>Log</h3>
+        <div class="log-actions">
+          <button id="exportLogBtn" type="button" class="secondary">Export Log</button>
+          <button id="clearLogBtn" type="button" class="secondary danger">Clear Log</button>
+        </div>
+        <div id="logList" class="log-list">
+          <div class="log-empty">No log entries yet.</div>
+        </div>
+      </div>
+    </section>
+  </aside>
+  <main id="canvasShell" class="canvas-shell">
+    <div id="selectionBox" class="selection-box"></div>
+    <div id="stage" class="stage">
+      <svg id="wireLayer" class="wires"></svg>
+      <div id="nodeLayer"></div>
+    </div>
+  </main>
+</div>
+<div id="canvasMenu" class="context-menu">
+  <button data-add="dialogue">New Dialogue Node</button>
+  <button data-add="option">New Option Node</button>
+  <button data-add="condition">New Condition Node</button>
+  <button data-add="action">New Action Node</button>
+  <button data-add="bounce">New Bounce Node</button>
+  <button data-add="randomiser">New Randomiser Node</button>
+  <button data-add="wait">New Wait Node</button>
+  <button data-add="comment">New Comment Node</button>
+</div>
+<div id="nodeMenu" class="context-menu">
+  <button id="duplicateNodeBtn">Duplicate This Node</button>
+  <button id="duplicateSelectedBtn">Duplicate Selected Nodes</button>
+  <button id="deleteNodeBtn">Delete Node</button>
+  <button id="deleteSelectedBtn">Delete Selected Nodes</button>
+</div>
+<div id="editorToast" class="toast" role="status" aria-live="polite"></div>
+<script>
+const toolsTabBtn = document.getElementById("toolsTabBtn");
+const textScriptTabBtn = document.getElementById("textScriptTabBtn");
+const howToTabBtn = document.getElementById("howToTabBtn");
+const logTabBtn = document.getElementById("logTabBtn");
+const toolsTab = document.getElementById("toolsTab");
+const textScriptTab = document.getElementById("textScriptTab");
+const howToTab = document.getElementById("howToTab");
+const logTab = document.getElementById("logTab");
+const logList = document.getElementById("logList");
+const exportLogBtn = document.getElementById("exportLogBtn");
+const clearLogBtn = document.getElementById("clearLogBtn");
+const textScriptInput = document.getElementById("textScriptInput");
+const textScriptOutput = document.getElementById("textScriptOutput");
+const encodeTextScriptBtn = document.getElementById("encodeTextScriptBtn");
+const decodeTextScriptBtn = document.getElementById("decodeTextScriptBtn");
+const dialogueFromTextBtn = document.getElementById("dialogueFromTextBtn");
+const clearTextScriptBtn = document.getElementById("clearTextScriptBtn");
+
+let logEntries = [];
+
+function showSidebarTab(tabName){
+  const showTools = tabName === "tools";
+  const showTextScript = tabName === "textscript";
+  const showHowTo = tabName === "howto";
+  const showLog = tabName === "log";
+  toolsTab.classList.toggle("active", showTools);
+  textScriptTab.classList.toggle("active", showTextScript);
+  howToTab.classList.toggle("active", showHowTo);
+  logTab.classList.toggle("active", showLog);
+  toolsTabBtn.classList.toggle("active", showTools);
+  textScriptTabBtn.classList.toggle("active", showTextScript);
+  howToTabBtn.classList.toggle("active", showHowTo);
+  logTabBtn.classList.toggle("active", showLog);
+}
+
+function renderLog(){
+  if(!logList) return;
+  if(!logEntries.length){
+    logList.innerHTML = '<div class="log-empty">No log entries yet.</div>';
+    return;
+  }
+  logList.innerHTML = logEntries.map(entry => `
+    <div class="log-entry">
+      <span class="log-time">${entry.time}</span>
+      ${escapeHtml(entry.message).replace(/\n/g, "<br>")}
+    </div>
+  `).join("");
+}
+
+function addLog(message){
+  const time = new Date().toLocaleString();
+  logEntries.unshift({time, message:String(message)});
+  renderLog();
+}
+
+function exportLog(){
+  const content = logEntries.length
+    ? logEntries.map(entry => `[${entry.time}]\n${entry.message}`).join("\n\n")
+    : "No log entries.";
+  const blob = new Blob([content], {type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "pippi-node-editor-log.txt";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function clearLog(){
+  logEntries = [];
+  renderLog();
+}
+
+const TEXT_SCRIPT_ESCAPED = new Set(" !'(),-.0:/".split(""));
+
+function textScriptEmission(c){
+  if(TEXT_SCRIPT_ESCAPED.has(c)){
+    const inner = String(c.codePointAt(0) + 1).split("").map(d => textScriptEmission(d)).join("::");
+    return ":" + inner + ":";
+  }
+  if("1234".includes(c)){
+    return ":54:" + (c.codePointAt(0) + 1 - 50);
+  }
+  return String(c.codePointAt(0) + 1);
+}
+
+function encodeTextToPippiScript(plain){
+  return ":" + Array.from(String(plain || "")).map(textScriptEmission).join("::") + ":";
+}
+
+function parseTextScriptEmission(s, i){
+  const out = [];
+  const n = s.length;
+  if(i >= n) return out;
+  const ch = s[i];
+  if(/\d/.test(ch)){
+    let j = i;
+    while(j < n && /\d/.test(s[j])) j++;
+    const num = Number(s.slice(i,j));
+    if(num - 1 >= 33 && num - 1 <= 0x10ffff) out.push([String.fromCodePoint(num - 1), j]);
+    return out;
+  }
+  if(ch === ":"){
+    if(s.slice(i+1,i+3) === "54" && s[i+3] === ":" && i + 4 < n && "0123".includes(s[i+4])){
+      out.push([String.fromCodePoint(49 + Number(s[i+4])), i + 5]);
+    }
+    function inner(idx, digits){
+      for(const [d, j] of parseTextScriptEmission(s, idx)){
+        if(!/\d/.test(d)) continue;
+        const nd = digits + d;
+        if(s[j] === ":"){
+          const code = Number(nd);
+          if(code - 1 >= 0 && code - 1 <= 0x10ffff){
+            const c = String.fromCodePoint(code - 1);
+            if(TEXT_SCRIPT_ESCAPED.has(c)) out.push([c, j + 1]);
+          }
+        }
+        if(s.slice(j, j + 2) === "::") inner(j + 2, nd);
+      }
+    }
+    inner(i + 1, "");
+  }
+  return out;
+}
+
+function decodePippiScriptText(raw){
+  const s = String(raw || "");
+  if(!s.startsWith(":") || !s.endsWith(":")) throw new Error("Missing outer colons.");
+  const n = s.length;
+  const stack = [[1, []]];
+  while(stack.length){
+    const [i, acc] = stack.pop();
+    const alts = parseTextScriptEmission(s, i);
+    const progressed = [];
+    for(const [c, j] of alts){
+      if(j === n - 1 && s[j] === ":") return acc.join("") + c;
+      if(s.slice(j, j + 2) === "::") progressed.push([j + 2, acc.concat(c)]);
+    }
+    for(let k = progressed.length - 1; k >= 0; k--) stack.push(progressed[k]);
+  }
+  throw new Error("No valid parse.");
+}
+
+function translateTextScript(){
+  try{
+    textScriptOutput.value = encodeTextToPippiScript(textScriptInput.value);
+    showToast("Text translated to Pippi/Mushi script text.");
+  }catch(err){
+    showToast("Text translation failed: " + err.message);
+  }
+}
+
+function decodeTextScript(){
+  try{
+    const source = textScriptOutput.value.trim() || textScriptInput.value.trim();
+    textScriptOutput.value = decodePippiScriptText(source);
+    showToast("Pippi/Mushi script text decoded.");
+  }catch(err){
+    showToast("Decode failed: " + err.message);
+  }
+}
+
+function clearTextScript(){
+  textScriptInput.value = "";
+  textScriptOutput.value = "";
+  showToast("Text to Script fields cleared.");
+}
+
+function addDialogueNodeFromTextScript(){
+  const text = textScriptInput.value.trim() || textScriptOutput.value.trim();
+  if(!text){
+    showToast("Enter text before creating a DialogueNode.");
+    return;
+  }
+  resetInteractionState();
+  pushHistory();
+  const r = shell.getBoundingClientRect();
+  const p = stagePoint(r.left + r.width / 2, r.top + r.height / 2);
+  const n = defaultNode("dialogue", p.x - NODE_W / 2, p.y - 80);
+  n.text = text;
+  nodes.push(n);
+  selectOnly(n.id);
+  render();
+  showToast("DialogueNode created from Text to Script input.");
+}
+
+
+toolsTabBtn.addEventListener("click", () => showSidebarTab("tools"));
+textScriptTabBtn.addEventListener("click", () => showSidebarTab("textscript"));
+howToTabBtn.addEventListener("click", () => showSidebarTab("howto"));
+logTabBtn.addEventListener("click", () => showSidebarTab("log"));
+exportLogBtn.addEventListener("click", exportLog);
+clearLogBtn.addEventListener("click", clearLog);
+encodeTextScriptBtn.addEventListener("click", translateTextScript);
+decodeTextScriptBtn.addEventListener("click", decodeTextScript);
+dialogueFromTextBtn.addEventListener("click", addDialogueNodeFromTextScript);
+clearTextScriptBtn.addEventListener("click", clearTextScript);
+
+const ACTION_TYPES = [
+  "Give Quest",
+  "Complete Quest",
+  "Delete Quest",
+  "Give Funds",
+  "Remove Funds",
+  "Give Item",
+  "Remove Item",
+  "GlobVar Operation",
+  "CharVar Operation",
+  "LocalVar Operation",
+  "Teleport / Warp",
+  "Add Rank",
+  "Remove Rank",
+  "Play Sound",
+  "Trigger Tool",
+  "Close Dialogue"
+];
+
+const CONDITION_TYPES = [
+  "Has Item",
+  "Is Level",
+  "Is Level Range",
+  "Has Quest",
+  "Has Completed Quest",
+  "Has Funds",
+  "Has Recipe",
+  "HasFeat",
+  "Has Rank",
+  "Is Gender",
+  "Is Player Name",
+  "LocalVar Condition",
+  "GlobalVar Condition",
+  "CharacterVar Condition",
+  "Has Experience",
+  "Is Inventory Empty"
+];
+
+const CONDITION_OPERATORS = [
+  "Less Equal",
+  "Equals",
+  "Not Equals",
+  "Greater Than",
+  "Greater Equals",
+  "Less Equals"
+];
+
+const ACTION_OPERATORS = [
+  "Equal",
+  "Add",
+  "Subtract",
+  "Multiply",
+  "Divide"
+];
+
+const NODE_TITLES = {
+  origin:"OriginNode",
+  condition:"ConditionNode",
+  dialogue:"DialogueNode",
+  option:"OptionNode",
+  action:"ActionNode",
+  wait:"WaitNode",
+  comment:"CommentNode",
+  bounce:"BounceNode",
+  randomiser:"RandomiserNode"
+};
+
+let nodes = [];
+let wires = [];
+let selectedNodeId = null;
+let selectedNodeIds = new Set();
+let nextId = 1;
+const STAGE_W = 5200;
+const STAGE_H = 3000;
+const NODE_W = 310;
+const NODE_MIN_H = 130;
+const ORIGIN_ID = "origin_auto";
+let pan = {x:0,y:0};
+let zoom = 1;
+let targetPan = {x:0,y:0};
+let targetZoom = 1;
+let zoomAnimationFrame = null;
+const MIN_ZOOM = 0.25;
+const MAX_ZOOM = 2.25;
+const ZOOM_STEP = 0.12;
+const ZOOM_SMOOTHING = 0.22;
+let isPanning = false;
+let panStart = {x:0,y:0,px:0,py:0};
+let draggingNode = null;
+let dragNodeStart = null;
+let connecting = null;
+let contextStagePos = {x:100,y:100};
+let contextNodeId = null;
+let selectionMode = false;
+let selectingBox = false;
+let selectionStartScreen = null;
+let selectionCurrentScreen = null;
+let draggingGroup = false;
+let groupDragStart = null;
+let rightMouseDown = false;
+let rightMouseStart = null;
+let rightPanStarted = false;
+let rightPanSuppressContext = false;
+let rightPanTimer = null;
+const RIGHT_PAN_DELAY_MS = 180;
+const RIGHT_PAN_MOVE_PX = 6;
+
+let undoStack = [];
+let redoStack = [];
+let isRestoringHistory = false;
+const MAX_HISTORY = 60;
+
+const shell = document.getElementById("canvasShell");
+const stage = document.getElementById("stage");
+const nodeLayer = document.getElementById("nodeLayer");
+const wireLayer = document.getElementById("wireLayer");
+const canvasMenu = document.getElementById("canvasMenu");
+const nodeMenu = document.getElementById("nodeMenu");
+const selectionBox = document.getElementById("selectionBox");
+
+function uid(){ return "node_" + nextId++; }
+function escapeHtml(v){return String(v ?? "").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
+function stagePoint(clientX, clientY){
+  const r=shell.getBoundingClientRect();
+  return {
+    x:(clientX - r.left - pan.x) / zoom,
+    y:(clientY - r.top - pan.y) / zoom
+  };
+}
+function applyPan(){
+  stage.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
+  const label = document.getElementById("zoomLabel");
+  if(label) label.textContent = `Zoom: ${Math.round(zoom * 100)}%`;
+}
+function syncZoomTargets(){
+  targetZoom = zoom;
+  targetPan.x = pan.x;
+  targetPan.y = pan.y;
+}
+function animateZoom(){
+  const dz = targetZoom - zoom;
+  const dx = targetPan.x - pan.x;
+  const dy = targetPan.y - pan.y;
+
+  zoom += dz * ZOOM_SMOOTHING;
+  pan.x += dx * ZOOM_SMOOTHING;
+  pan.y += dy * ZOOM_SMOOTHING;
+
+  if(Math.abs(dz) < 0.001 && Math.abs(dx) < 0.25 && Math.abs(dy) < 0.25){
+    zoom = targetZoom;
+    pan.x = targetPan.x;
+    pan.y = targetPan.y;
+    zoomAnimationFrame = null;
+    applyPan();
+    return;
+  }
+
+  applyPan();
+  zoomAnimationFrame = requestAnimationFrame(animateZoom);
+}
+function startZoomAnimation(){
+  if(!zoomAnimationFrame) zoomAnimationFrame = requestAnimationFrame(animateZoom);
+}
+function setZoom(nextZoom, clientX, clientY, smooth = true){
+  const r = shell.getBoundingClientRect();
+  const focusX = clientX ?? (r.left + r.width / 2);
+  const focusY = clientY ?? (r.top + r.height / 2);
+
+  const activeZoom = smooth ? targetZoom : zoom;
+  const activePan = smooth ? targetPan : pan;
+  const stageX = (focusX - r.left - activePan.x) / activeZoom;
+  const stageY = (focusY - r.top - activePan.y) / activeZoom;
+
+  targetZoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+  targetPan.x = (focusX - r.left) - stageX * targetZoom;
+  targetPan.y = (focusY - r.top) - stageY * targetZoom;
+
+  if(smooth){
+    startZoomAnimation();
+  }else{
+    zoom = targetZoom;
+    pan.x = targetPan.x;
+    pan.y = targetPan.y;
+    applyPan();
+  }
+}
+function zoomIn(){ setZoom(targetZoom + ZOOM_STEP); }
+function zoomOut(){ setZoom(targetZoom - ZOOM_STEP); }
+function resetZoom(){
+  zoom = 1;
+  targetZoom = 1;
+  centerToOrigin();
+  syncZoomTargets();
+  applyPan();
+}
+function clamp(value,min,max){ return Math.max(min, Math.min(max, value)); }
+function clampNode(n){
+  n.x = clamp(n.x, 0, STAGE_W - NODE_W - 20);
+  n.y = clamp(n.y, 0, STAGE_H - NODE_MIN_H - 20);
+  return n;
+}
+function getNode(id){return nodes.find(n=>n.id===id);} 
+function uidSafeText(v){ return String(v || "").trim(); }
+
+function snapshotState(){
+  return JSON.stringify({nodes, wires, nextId, selectedNodeIds:[...selectedNodeIds], selectedNodeId});
+}
+function restoreState(snapshot){
+  const state = JSON.parse(snapshot);
+  nodes = state.nodes || [];
+  wires = state.wires || [];
+  nextId = state.nextId || 1;
+  selectedNodeIds = new Set(state.selectedNodeIds || []);
+  selectedNodeId = state.selectedNodeId || null;
+  getOriginNode();
+  render();
+}
+function pushHistory(){
+  if(isRestoringHistory) return;
+  const snap = snapshotState();
+  if(undoStack[undoStack.length - 1] === snap) return;
+  undoStack.push(snap);
+  if(undoStack.length > MAX_HISTORY) undoStack.shift();
+  redoStack = [];
+}
+function undo(){
+  resetInteractionState();
+  if(!undoStack.length) return;
+  const current = snapshotState();
+  const previous = undoStack.pop();
+  redoStack.push(current);
+  isRestoringHistory = true;
+  restoreState(previous);
+  isRestoringHistory = false;
+}
+function redo(){
+  resetInteractionState();
+  if(!redoStack.length) return;
+  const current = snapshotState();
+  const next = redoStack.pop();
+  undoStack.push(current);
+  isRestoringHistory = true;
+  restoreState(next);
+  isRestoringHistory = false;
+}
+function afterMutation(){
+  render();
+}
+
+function selectOnly(id){
+  selectedNodeIds = new Set(id ? [id] : []);
+  selectedNodeId = id || null;
+}
+function addToSelection(id){
+  if(!id) return;
+  selectedNodeIds.add(id);
+  selectedNodeId = id;
+}
+function clearSelection(){
+  selectedNodeIds.clear();
+  selectedNodeId = null;
+}
+function selectAllNodes(){
+  resetInteractionState();
+  selectedNodeIds = new Set(nodes.map(n => n.id));
+  selectedNodeId = nodes.length ? nodes[nodes.length - 1].id : null;
+  render();
+}
+function isSelected(id){ return selectedNodeIds.has(id); }
+function toggleSelectionMode(){
+  selectionMode = !selectionMode;
+  const btn = document.getElementById("selectModeBtn");
+  if(btn) btn.textContent = selectionMode ? "Selection Mode: On" : "Selection Mode: Off";
+  shell.classList.toggle("selection-mode", selectionMode);
+}
+function deleteSelectedNodes(){
+  resetInteractionState();
+  const deletable = [...selectedNodeIds].filter(id => id !== ORIGIN_ID);
+  if(!deletable.length) return;
+  pushHistory();
+  const kill = new Set(deletable);
+  nodes = nodes.filter(n => !kill.has(n.id));
+  wires = wires.filter(w => !kill.has(w.from) && !kill.has(w.to));
+  clearSelection();
+  render();
+}
+function nodeRect(n){
+  return {x1:n.x, y1:n.y, x2:n.x + NODE_W, y2:n.y + (n.type === "comment" ? 120 : NODE_MIN_H)};
+}
+function rectsIntersect(a,b){
+  return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+}
+
+let toastTimer = null;
+function showToast(message){
+  addLog(message);
+  const toast = document.getElementById("editorToast");
+  if(!toast) return;
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.style.display = "none"; }, 4200);
+}
+function showSelectionBox(){
+  if(!selectionStartScreen || !selectionCurrentScreen) return;
+  const r = shell.getBoundingClientRect();
+  const x1 = Math.min(selectionStartScreen.x, selectionCurrentScreen.x) - r.left;
+  const y1 = Math.min(selectionStartScreen.y, selectionCurrentScreen.y) - r.top;
+  const x2 = Math.max(selectionStartScreen.x, selectionCurrentScreen.x) - r.left;
+  const y2 = Math.max(selectionStartScreen.y, selectionCurrentScreen.y) - r.top;
+  selectionBox.style.left = x1 + "px";
+  selectionBox.style.top = y1 + "px";
+  selectionBox.style.width = (x2 - x1) + "px";
+  selectionBox.style.height = (y2 - y1) + "px";
+  selectionBox.style.display = "block";
+}
+function finishSelectionBox(additive){
+  if(!selectionStartScreen || !selectionCurrentScreen) return;
+  const a = stagePoint(selectionStartScreen.x, selectionStartScreen.y);
+  const b = stagePoint(selectionCurrentScreen.x, selectionCurrentScreen.y);
+  const selectionRect = {x1:Math.min(a.x,b.x), y1:Math.min(a.y,b.y), x2:Math.max(a.x,b.x), y2:Math.max(a.y,b.y)};
+  if(!additive) selectedNodeIds.clear();
+  nodes.forEach(n => { if(rectsIntersect(selectionRect, nodeRect(n))) selectedNodeIds.add(n.id); });
+  selectedNodeId = [...selectedNodeIds].at(-1) || null;
+  selectionBox.style.display = "none";
+  selectionStartScreen = null;
+  selectionCurrentScreen = null;
+}
+
+
+function defaultNode(type,x,y){
+  const base=clampNode({id:type === "origin" ? ORIGIN_ID : uid(),type,x,y});
+  if(type==="condition") return {...base, conditionType:"Has Item", templateID:"", amount:"1", level:"1", minLevel:"1", maxLevel:"60", questName:"A Simple Favor", recipeID:"", featID:"", ranks:[], gender:"male", playerName:"", partialMatch:false, variableName:"", operator:"Equals", value:"", gold:"0", silver:"0", bronze:"0", expAmount:"0", inventoryType:"backpack"};
+  if(type==="action") return {...base, actionType:"Give Quest", questName:"A Simple Favor", variableName:"", actionOperator:"Equal", opValue:"1", itemName:"", amount:"1", gold:"0", silver:"0", bronze:"0", rankName:"", ranks:[], soundPath:"/Game/Sound/SFX/", destination:"", toolName:"", keepMushiLoaded:false};
+  if(type==="dialogue") return {...base, text:"Hello <playername>.", textSpeed:"80", append:false};
+  if(type==="option") return {...base, text:"Accept Quest"};
+  if(type==="wait") return {...base, milliseconds:"1000", seconds:"1"};
+  if(type==="comment") return {...base, text:"Comment text."};
+  if(type==="bounce") return {...base, target:"Previous Node"};
+  if(type==="randomiser") return {...base, chance:"50"};
+  return base;
+}
+
+function addNode(type,x,y){
+  if(type === "origin") return;
+  pushHistory();
+  const n=defaultNode(type,x,y);
+  nodes.push(n);
+  selectOnly(n.id);
+  render();
+}
+function cloneNodeData(source, offsetX = 40, offsetY = 40){
+  const copy = JSON.parse(JSON.stringify(source));
+  copy.id = uid();
+  copy.x = source.x + offsetX;
+  copy.y = source.y + offsetY;
+  clampNode(copy);
+  return copy;
+}
+function duplicateNode(id){
+  const source = getNode(id);
+  if(!source || source.id === ORIGIN_ID) return;
+  pushHistory();
+  const copy = cloneNodeData(source);
+  nodes.push(copy);
+  selectOnly(copy.id);
+  render();
+}
+function duplicateSelectedNodes(){
+  resetInteractionState();
+  const selected = [...selectedNodeIds].filter(id => id !== ORIGIN_ID).map(getNode).filter(Boolean);
+  if(!selected.length) return;
+  pushHistory();
+
+  const idMap = new Map();
+  const copies = selected.map(source => {
+    const copy = cloneNodeData(source);
+    idMap.set(source.id, copy.id);
+    return copy;
+  });
+
+  const copiedInternalWires = wires
+    .filter(w => idMap.has(w.from) && idMap.has(w.to))
+    .map(w => ({
+      from: idMap.get(w.from),
+      fromPin: w.fromPin,
+      to: idMap.get(w.to)
+    }));
+
+  nodes.push(...copies);
+  wires.push(...copiedInternalWires);
+  selectedNodeIds = new Set(copies.map(n => n.id));
+  selectedNodeId = copies[copies.length - 1].id;
+  render();
+}
+
+let clipboardNodes = [];
+let clipboardWires = [];
+let pasteOffset = 30;
+
+function copySelectedNodes(){
+  resetInteractionState();
+  const selected = [...selectedNodeIds].filter(id => id !== ORIGIN_ID).map(getNode).filter(Boolean);
+  if(!selected.length){
+    showToast("No editable nodes selected to copy.");
+    return;
+  }
+  const selectedIds = new Set(selected.map(n => n.id));
+  clipboardNodes = JSON.parse(JSON.stringify(selected));
+  clipboardWires = wires.filter(w => selectedIds.has(w.from) && selectedIds.has(w.to)).map(w => ({...w}));
+  pasteOffset = 30;
+  showToast(`${clipboardNodes.length} node${clipboardNodes.length === 1 ? "" : "s"} copied.`);
+}
+
+function pasteNodes(){
+  resetInteractionState();
+  if(!clipboardNodes.length){
+    showToast("Clipboard is empty.");
+    return;
+  }
+  pushHistory();
+  const idMap = new Map();
+  const copies = clipboardNodes.map(source => {
+    const copy = JSON.parse(JSON.stringify(source));
+    copy.id = uid();
+    copy.x = source.x + pasteOffset;
+    copy.y = source.y + pasteOffset;
+    clampNode(copy);
+    idMap.set(source.id, copy.id);
+    return copy;
+  });
+  const copiedWires = clipboardWires
+    .filter(w => idMap.has(w.from) && idMap.has(w.to))
+    .map(w => ({from:idMap.get(w.from), fromPin:w.fromPin, to:idMap.get(w.to)}));
+  nodes.push(...copies);
+  wires.push(...copiedWires);
+  selectedNodeIds = new Set(copies.map(n => n.id));
+  selectedNodeId = copies[copies.length - 1]?.id || null;
+  pasteOffset += 30;
+  render();
+  showToast(`${copies.length} node${copies.length === 1 ? "" : "s"} pasted.`);
+}
+
+function cutSelectedNodes(){
+  resetInteractionState();
+  const selected = [...selectedNodeIds].filter(id => id !== ORIGIN_ID).map(getNode).filter(Boolean);
+  if(!selected.length){
+    showToast("No editable nodes selected to cut.");
+    return;
+  }
+  copySelectedNodes();
+  deleteSelectedNodes();
+}
+
+function disconnectSelected(){
+  resetInteractionState();
+  const selected = new Set([...selectedNodeIds]);
+  if(!selected.size){
+    showToast("Select one or more nodes to disconnect.");
+    return;
+  }
+  const before = wires.length;
+  const kept = wires.filter(w => !selected.has(w.from) && !selected.has(w.to));
+  const removed = before - kept.length;
+  if(!removed){
+    showToast("No connections found on selected nodes.");
+    return;
+  }
+  pushHistory();
+  wires = kept;
+  render();
+  showToast(`${removed} connection${removed === 1 ? "" : "s"} removed from selected nodes.`);
+}
+
+function deleteNode(id){
+  if(id === ORIGIN_ID) return;
+  pushHistory();
+  nodes = nodes.filter(n=>n.id!==id);
+  wires = wires.filter(w=>w.from!==id && w.to!==id);
+  selectedNodeIds.delete(id);
+  if(selectedNodeId===id) selectedNodeId=[...selectedNodeIds].at(-1) || null;
+  render();
+}
+function deleteWire(index){
+  pushHistory();
+  wires.splice(index,1);
+  render();
+}
+function getOriginNode(){
+  let origin = getNode(ORIGIN_ID);
+  if(!origin){
+    origin = defaultNode("origin", 80, 390);
+    nodes.unshift(origin);
+  }
+  return origin;
+}
+function centerToOrigin(){
+  resetInteractionState();
+  const origin = getOriginNode();
+  const r = shell.getBoundingClientRect();
+  pan.x = Math.round((r.width / 2) - (origin.x + NODE_W / 2) * zoom);
+  pan.y = Math.round((r.height / 2) - (origin.y + NODE_MIN_H / 2) * zoom);
+  syncZoomTargets();
+  applyPan();
+}
+
+
+function nodeCenter(id, pin){
+  const n=getNode(id); if(!n) return {x:0,y:0};
+  const width=310;
+  if(pin==="input") return {x:n.x, y:n.y+64};
+  if(pin==="true") return {x:n.x+width, y:n.y+59};
+  if(pin==="false") return {x:n.x+width, y:n.y+101};
+  return {x:n.x+width, y:n.y+64};
+}
+function makePath(a,b){ const mid=a.x+(b.x-a.x)/2; return `M ${a.x} ${a.y} C ${mid} ${a.y}, ${mid} ${b.y}, ${b.x} ${b.y}`; }
+function renderWires(preview){
+  let html="";
+  wires.forEach((w,i)=>{
+    const d = makePath(nodeCenter(w.from,w.fromPin),nodeCenter(w.to,"input"));
+    html += `<path class="wire-hit" data-wire-index="${i}" d="${d}"/>`;
+    html += `<path class="wire" d="${d}"/>`;
+  });
+  if(preview) html += `<path class="wire preview" d="${makePath(preview.a,preview.b)}"/>`;
+  wireLayer.innerHTML = html;
+}
+
+function nodeHtml(n){
+  let pins = n.type === "origin" ? "" : `<div class="pin input" data-pin="input" title="Input">+</div>`;
+  if(n.type==="condition") pins += `<div class="pin true" data-pin="true" title="True">+</div><div class="pin-label true">True</div><div class="pin false" data-pin="false" title="False">+</div><div class="pin-label false">False</div>`;
+  else if(n.type!=="comment") pins += `<div class="pin output" data-pin="output" title="Output">+</div><div class="pin-label output">Output</div>`;
+  const selected = isSelected(n.id) ? " selected" : "";
+  return `<div class="node ${n.type}${selected}" data-id="${n.id}" style="left:${n.x}px;top:${n.y}px;">
+    ${pins}
+    <div class="node-title">${NODE_TITLES[n.type]}</div>
+    <div class="node-body">${bodyHtml(n)}</div>
+  </div>`;
+}
+
+function optionsHtml(arr,selected){return arr.map(v=>`<option value="${escapeHtml(v)}" ${v===selected?"selected":""}>${escapeHtml(v)}</option>`).join("");}
+function fieldInput(field, value, label, placeholder="") { return `<label>${label}</label><input data-field="${field}" value="${escapeHtml(value || "")}" placeholder="${escapeHtml(placeholder)}">`; }
+function fieldSelect(field, value, label, options) { return `<label>${label}</label><select data-field="${field}">${optionsHtml(options,value)}</select>`; }
+function fieldTextarea(field, value, label) { return `<label>${label}</label><textarea data-field="${field}">${escapeHtml(value || "")}</textarea>`; }
+function moneyFields(n){
+  return `<label>Funds</label>
+  <div class="currency-grid">
+    <label class="mini-label">Gold</label>
+    <label class="mini-label">Silver</label>
+    <label class="mini-label">Bronze</label>
+    <input data-field="gold" value="${escapeHtml(n.gold||"0")}" placeholder="0">
+    <input data-field="silver" value="${escapeHtml(n.silver||"0")}" placeholder="0">
+    <input data-field="bronze" value="${escapeHtml(n.bronze||"0")}" placeholder="0">
+  </div>`;
+}
+function checkboxField(field, checked, label){
+  return `<label><input type="checkbox" data-field="${field}" ${checked ? "checked" : ""} style="width:auto;margin-right:6px;">${label}</label>`;
+}
+
+function rankChecklist(n){
+  const selected = Array.isArray(n.ranks) ? n.ranks : [];
+  const labels = ["Rank 1","Rank 2","Rank 3","Rank 4","Rank 5","Rank 6","Rank 7","Rank 8","Rank 9","Rank 10"];
+  return `<label>Ranks</label><div class="rank-checks">${labels.map((label, i) => {
+    const field = `rank_${i+1}`;
+    const checked = selected.includes(label) || n[field];
+    return `<label><input type="checkbox" data-rank="${escapeHtml(label)}" ${checked ? "checked" : ""} style="width:auto;margin-right:5px;">${escapeHtml(label)}</label>`;
+  }).join("")}</div>`;
+}
+
+function conditionBody(n){
+  let html = fieldSelect("conditionType", n.conditionType, "Condition", CONDITION_TYPES);
+
+  if(n.conditionType === "Has Item"){
+    html += fieldInput("templateID", n.templateID, "TemplateID", "TemplateID");
+    html += fieldInput("amount", n.amount, "Amount", "1");
+    return html;
+  }
+
+  if(n.conditionType === "Is Level"){
+    html += fieldInput("level", n.level, "Level", "1");
+    return html;
+  }
+
+  if(n.conditionType === "Is Level Range"){
+    html += fieldInput("minLevel", n.minLevel, "Min Level", "1");
+    html += fieldInput("maxLevel", n.maxLevel, "Max Level", "60");
+    return html;
+  }
+
+  if(n.conditionType === "Has Quest" || n.conditionType === "Has Completed Quest"){
+    html += fieldInput("questName", n.questName, "Quest Name", "A Simple Favor");
+    return html;
+  }
+
+  if(n.conditionType === "Has Funds"){
+    html += moneyFields(n);
+    return html;
+  }
+
+  if(n.conditionType === "Has Recipe"){
+    html += fieldInput("recipeID", n.recipeID, "RecipeID", "RecipeID");
+    return html;
+  }
+
+  if(n.conditionType === "HasFeat"){
+    html += fieldInput("featID", n.featID, "FeatID", "FeatID");
+    return html;
+  }
+
+  if(n.conditionType === "Has Rank"){
+    html += rankChecklist(n);
+    return html;
+  }
+
+  if(n.conditionType === "Is Gender"){
+    html += fieldSelect("gender", n.gender, "Gender", ["male", "female"]);
+    return html;
+  }
+
+  if(n.conditionType === "Is Player Name"){
+    html += fieldInput("playerName", n.playerName, "Player Name", "PlayerName");
+    html += checkboxField("partialMatch", n.partialMatch, "Partial Match");
+    return html;
+  }
+
+  if(n.conditionType === "LocalVar Condition" || n.conditionType === "GlobalVar Condition" || n.conditionType === "CharacterVar Condition"){
+    const label = n.conditionType.replace(" Condition", " Name");
+    html += fieldSelect("operator", n.operator, "Operator", CONDITION_OPERATORS);
+    html += fieldInput("variableName", n.variableName, label, "VariableName");
+    html += fieldInput("value", n.value, "Value", "0");
+    return html;
+  }
+
+  if(n.conditionType === "Has Experience"){
+    html += fieldSelect("operator", n.operator, "Operator", CONDITION_OPERATORS);
+    html += fieldInput("expAmount", n.expAmount, "Exp Amount", "0");
+    return html;
+  }
+
+  if(n.conditionType === "Is Inventory Empty"){
+    html += fieldSelect("inventoryType", n.inventoryType, "Inventory Type", ["backpack", "equipment", "shortcut"]);
+    return html;
+  }
+
+  return html;
+}
+
+function actionBody(n){
+  let html = fieldSelect("actionType", n.actionType, "Action", ACTION_TYPES);
+
+  if(n.actionType === "Give Quest" || n.actionType === "Complete Quest" || n.actionType === "Delete Quest"){
+    html += fieldInput("questName", n.questName, "Quest Name", "A Simple Favor");
+    return html;
+  }
+
+  if(n.actionType === "Give Funds" || n.actionType === "Remove Funds"){
+    html += moneyFields(n);
+    return html;
+  }
+
+  if(n.actionType === "Give Item" || n.actionType === "Remove Item"){
+    html += fieldInput("itemName", n.itemName, "Item Name", "Iron Bar");
+    html += fieldInput("amount", n.amount, "Amount", "1");
+    return html;
+  }
+
+  if(n.actionType === "GlobVar Operation" || n.actionType === "CharVar Operation" || n.actionType === "LocalVar Operation"){
+    html += fieldSelect("actionOperator", n.actionOperator, "OP", ACTION_OPERATORS);
+    html += fieldInput("variableName", n.variableName, n.actionType.replace(" Operation", " Name"), "VariableName");
+    html += fieldInput("opValue", n.opValue, "OP Value", "1");
+    return html;
+  }
+
+  if(n.actionType === "Teleport / Warp"){
+    html += fieldInput("destination", n.destination, "Destination / Warp Name", "Market");
+    return html;
+  }
+
+  if(n.actionType === "Add Rank" || n.actionType === "Remove Rank"){
+    html += rankChecklist(n);
+    return html;
+  }
+
+  if(n.actionType === "Play Sound"){
+    html += fieldInput("soundPath", n.soundPath, "Sound Path", "/Game/Sound/SFX/...");
+    html += `<div class="row"><span><b>Valid Sound:</b></span><span>True</span></div>`;
+    return html;
+  }
+
+  if(n.actionType === "Trigger Tool"){
+    html += fieldInput("toolName", n.toolName, "Tool / Script Name", "ToolName");
+    return html;
+  }
+
+  if(n.actionType === "Close Dialogue"){
+    html += checkboxField("keepMushiLoaded", n.keepMushiLoaded, "Keep Mushi Engine Loaded");
+    return html;
+  }
+
+  return html;
+}
+
+function bodyHtml(n){
+  if(n.type==="origin") return "Script begins here.";
+  if(n.type==="condition") return conditionBody(n);
+  if(n.type==="action") return actionBody(n);
+  if(n.type==="dialogue") return `${fieldTextarea("text", n.text, "Dialogue Text")}<div class="small" style="color:#111;margin-top:5px;">Tags: &lt;playername&gt;, &lt;race&gt;, &lt;gender&gt;, &lt;charvar&gt;</div><div class="grid2">${fieldInput("textSpeed", n.textSpeed, "Text Speed %", "80")}${checkboxField("append", n.append, "Append")}</div>`;
+  if(n.type==="option") return `${fieldTextarea("text", n.text, "Button Text")}`;
+  if(n.type==="wait") return `${fieldInput("milliseconds", n.milliseconds, "Milliseconds", "1000")}${fieldInput("seconds", n.seconds, "Seconds", "1")}`;
+  if(n.type==="comment") return `${fieldTextarea("text", n.text, "Comment")}`;
+  if(n.type==="bounce") return `${fieldInput("target", n.target, "Target", "Previous Node")}`;
+  if(n.type==="randomiser") return `${fieldInput("chance", n.chance, "Chance %", "50")}`;
+  return "";
+}
+
+function render(){
+  nodeLayer.innerHTML = nodes.map(nodeHtml).join("");
+  renderWires();
+  renderInspector();
+  renderChecklist();
+}
+
+function renderInspector(){
+  const el=document.getElementById("inspector");
+  if(selectedNodeIds.size > 1){
+    const deletableCount = [...selectedNodeIds].filter(id => id !== ORIGIN_ID).length;
+    el.innerHTML = `<b>${selectedNodeIds.size} nodes selected</b><br>${deletableCount} can be deleted.<br><br>Drag any selected node title to move the group. Right-click a selected node to delete the selected group.`;
+    return;
+  }
+  const n=getNode(selectedNodeId);
+  if(!n){el.textContent="Select a node to edit it. Left-click and drag empty canvas to box-select. Right-click opens menus; hold right-click and drag to pan.";return;}
+  el.innerHTML = `<b>${NODE_TITLES[n.type]}</b><br>ID: ${n.id}<br>X: ${Math.round(n.x)} / Y: ${Math.round(n.y)}<br><br>Editable fields are inside the node. Right-click node to delete. OriginNode is permanent.`;
+}
+
+function renderChecklist(){
+  document.getElementById("checklist").textContent = nodes.map((n,i)=>{
+    if(n.type==="condition") return `${i+1}. ConditionNode: ${n.conditionType} — ${conditionSummary(n)}`;
+    if(n.type==="action") return `${i+1}. ActionNode: ${n.actionType} — ${actionSummary(n)}`;
+    if(n.type==="dialogue") return `${i+1}. DialogueNode: ${uidSafeText(n.text).slice(0,60) || "empty"}`;
+    if(n.type==="option") return `${i+1}. OptionNode button: ${n.text || "empty"}`;
+    return `${i+1}. ${NODE_TITLES[n.type]}`;
+  }).join("\n");
+}
+
+function conditionSummary(n){
+  if(n.conditionType === "Has Item") return `TemplateID ${n.templateID || "missing"}, Amount ${n.amount || "0"}`;
+  if(n.conditionType === "Is Level") return `Level ${n.level || "missing"}`;
+  if(n.conditionType === "Is Level Range") return `${n.minLevel || "min"} - ${n.maxLevel || "max"}`;
+  if(n.conditionType === "Has Quest" || n.conditionType === "Has Completed Quest") return n.questName || "quest name missing";
+  if(n.conditionType === "Has Funds") return `${n.gold || 0} Gold / ${n.silver || 0} Silver / ${n.bronze || 0} Bronze`;
+  if(n.conditionType === "Has Recipe") return n.recipeID || "RecipeID missing";
+  if(n.conditionType === "HasFeat") return n.featID || "FeatID missing";
+  if(n.conditionType === "Has Rank") return (n.ranks && n.ranks.length) ? n.ranks.join(", ") : "no ranks selected";
+  if(n.conditionType === "Is Gender") return n.gender || "gender missing";
+  if(n.conditionType === "Is Player Name") return `${n.playerName || "player name missing"}${n.partialMatch ? " (Partial Match)" : ""}`;
+  if(n.conditionType === "LocalVar Condition" || n.conditionType === "GlobalVar Condition" || n.conditionType === "CharacterVar Condition") return `${n.variableName || "variable"} ${n.operator || "operator"} ${n.value || "value"}`;
+  if(n.conditionType === "Has Experience") return `${n.operator || "operator"} ${n.expAmount || "0"} EXP`;
+  if(n.conditionType === "Is Inventory Empty") return n.inventoryType || "inventory type missing";
+  return "";
+}
+
+function actionSummary(n){
+  if(n.actionType.includes("Quest")) return n.questName || "quest name missing";
+  if(n.actionType.includes("Funds")) return `${n.gold} Gold / ${n.silver} Silver / ${n.bronze} Bronze`;
+  if(n.actionType.includes("Item")) return `${n.amount || "1"} ${n.itemName || "item"}`;
+  if(n.actionType.includes("Var")) return `${n.variableName || "variable"} ${n.actionOperator || "OP"} ${n.opValue || "value"}`;
+  if(n.actionType.includes("Teleport")) return n.destination || "destination missing";
+  if(n.actionType.includes("Rank")) return (n.ranks && n.ranks.length) ? n.ranks.join(", ") : "no ranks selected";
+  if(n.actionType.includes("Sound")) return n.soundPath || "sound path missing";
+  if(n.actionType.includes("Tool")) return n.toolName || "tool missing";
+  if(n.actionType.includes("Close")) return "Close Dialogue";
+  return "";
+}
+
+function hideMenus(){canvasMenu.style.display="none";nodeMenu.style.display="none";}
+
+function resetInteractionState(){
+  clearTimeout(rightPanTimer);
+  rightPanTimer = null;
+  rightMouseDown = false;
+  rightMouseStart = null;
+  rightPanStarted = false;
+  rightPanSuppressContext = false;
+  isPanning = false;
+  draggingNode = null;
+  draggingGroup = false;
+  groupDragStart = null;
+  selectingBox = false;
+  selectionBox.style.display = "none";
+  shell.classList.remove("dragging");
+}
+
+function showEditorContextMenu(target, clientX, clientY){
+  hideMenus();
+  const nodeEl = target && target.closest ? target.closest(".node") : null;
+  if(nodeEl){
+    contextNodeId=nodeEl.dataset.id;
+    if(!isSelected(contextNodeId)) selectOnly(contextNodeId);
+    const selectedCount = selectedNodeIds.size;
+    const deletableCount = [...selectedNodeIds].filter(id => id !== ORIGIN_ID).length;
+    const duplicateBtn = document.getElementById("duplicateNodeBtn");
+    const duplicateSelectedBtn = document.getElementById("duplicateSelectedBtn");
+    const deleteBtn = document.getElementById("deleteNodeBtn");
+    const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
+
+    duplicateBtn.disabled = contextNodeId === ORIGIN_ID;
+    duplicateBtn.textContent = contextNodeId === ORIGIN_ID ? "OriginNode Cannot Be Duplicated" : "Duplicate This Node";
+
+    duplicateSelectedBtn.disabled = deletableCount === 0;
+    duplicateSelectedBtn.textContent = selectedCount > 1 ? `Duplicate Selected Nodes (${deletableCount})` : "Duplicate Selected Nodes";
+
+    deleteBtn.disabled = contextNodeId === ORIGIN_ID;
+    deleteBtn.textContent = contextNodeId === ORIGIN_ID ? "OriginNode Cannot Be Deleted" : "Delete This Node";
+
+    deleteSelectedBtn.disabled = deletableCount === 0;
+    deleteSelectedBtn.textContent = selectedCount > 1 ? `Delete Selected Nodes (${deletableCount})` : "Delete Selected Nodes";
+    render();
+    nodeMenu.style.left=clientX+"px";
+    nodeMenu.style.top=clientY+"px";
+    nodeMenu.style.display="block";
+    return;
+  }
+  contextStagePos=stagePoint(clientX,clientY);
+  canvasMenu.style.left=clientX+"px";
+  canvasMenu.style.top=clientY+"px";
+  canvasMenu.style.display="block";
+}
+
+shell.addEventListener("contextmenu",e=>{
+  // Native context menus are always blocked. The custom menu is opened from
+  // right-button mouseup only if the press was not held long enough to pan.
+  e.preventDefault();
+});
+canvasMenu.addEventListener("click",e=>{ const type=e.target.dataset.add; if(type){ addNode(type,contextStagePos.x,contextStagePos.y); hideMenus(); }});
+document.getElementById("duplicateNodeBtn").addEventListener("click",()=>{ if(contextNodeId) duplicateNode(contextNodeId); hideMenus(); });
+document.getElementById("duplicateSelectedBtn").addEventListener("click",()=>{ duplicateSelectedNodes(); hideMenus(); });
+document.getElementById("deleteNodeBtn").addEventListener("click",()=>{ if(contextNodeId) deleteNode(contextNodeId); hideMenus(); });
+document.getElementById("deleteSelectedBtn").addEventListener("click",()=>{ deleteSelectedNodes(); hideMenus(); });
+document.addEventListener("click",e=>{ if(!e.target.closest(".context-menu")) hideMenus(); });
+
+shell.addEventListener("wheel", e => {
+  if(e.target.closest("select, input, textarea")) return;
+  e.preventDefault();
+
+  const intensity = e.ctrlKey ? 0.0035 : 0.0018;
+  const factor = Math.exp(-e.deltaY * intensity);
+  setZoom(targetZoom * factor, e.clientX, e.clientY, true);
+}, { passive:false });
+
+shell.addEventListener("mousedown",e=>{
+  if(e.button!==0 && e.button!==1 && e.button!==2) return;
+  if(zoomAnimationFrame){
+    cancelAnimationFrame(zoomAnimationFrame);
+    zoomAnimationFrame = null;
+    zoom = targetZoom;
+    pan.x = targetPan.x;
+    pan.y = targetPan.y;
+    applyPan();
+  }
+
+  // Connection deletion must happen on mousedown.
+  // If we wait for click, canvas panning can re-render the SVG first and erase the clicked path.
+  const wireHit = e.target.closest && e.target.closest(".wire-hit");
+  if(wireHit){
+    const index = Number(wireHit.dataset.wireIndex);
+    if(Number.isInteger(index)) deleteWire(index);
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+
+  if(e.button === 2){
+    rightMouseDown = true;
+    rightPanStarted = false;
+    rightPanSuppressContext = false;
+    rightMouseStart = {x:e.clientX, y:e.clientY, px:pan.x, py:pan.y, time:performance.now(), target:e.target};
+    clearTimeout(rightPanTimer);
+    rightPanTimer = setTimeout(() => {
+      if(!rightMouseDown || !rightMouseStart) return;
+      rightPanStarted = true;
+      rightPanSuppressContext = true;
+      isPanning = true;
+      panStart = {x:rightMouseStart.x, y:rightMouseStart.y, px:rightMouseStart.px, py:rightMouseStart.py};
+      shell.classList.add("dragging");
+      hideMenus();
+    }, RIGHT_PAN_DELAY_MS);
+    return;
+  }
+
+  if(e.button === 1){
+    hideMenus();
+    isPanning=true;
+    panStart={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};
+    shell.classList.add("dragging");
+    e.preventDefault();
+    return;
+  }
+
+  hideMenus();
+  const pin=e.target.closest(".pin");
+  if(pin && !pin.classList.contains("input")){
+    const nodeEl=pin.closest(".node");
+    connecting={from:nodeEl.dataset.id, fromPin:pin.dataset.pin, mouse:stagePoint(e.clientX,e.clientY)};
+    e.preventDefault(); return;
+  }
+  const title=e.target.closest(".node-title");
+  if(title){
+    const nodeEl=title.closest(".node");
+    const n=getNode(nodeEl.dataset.id);
+    if(e.shiftKey || e.ctrlKey || e.metaKey){
+      addToSelection(n.id);
+    }else if(!isSelected(n.id)){
+      selectOnly(n.id);
+    }else{
+      selectedNodeId = n.id;
+    }
+    draggingNode=n.id;
+    draggingGroup=true;
+    groupDragStart={
+      mx:e.clientX,
+      my:e.clientY,
+      nodes:[...selectedNodeIds].map(id=>{ const sn=getNode(id); return {id, x:sn.x, y:sn.y}; })
+    };
+    render();
+    e.preventDefault();
+    return;
+  }
+  if(e.target.closest("input,textarea,select,button,label")) return;
+
+  // Windows-style marquee selection: left-click and drag on empty canvas.
+  // Use Ctrl/Cmd to add to the current selection. Hold right-click to pan.
+  selectingBox = true;
+  selectionStartScreen = {x:e.clientX, y:e.clientY};
+  selectionCurrentScreen = {x:e.clientX, y:e.clientY};
+  showSelectionBox();
+  e.preventDefault();
+});
+
+document.addEventListener("mousemove",e=>{
+  if(rightMouseDown && rightMouseStart){
+    const dx = e.clientX - rightMouseStart.x;
+    const dy = e.clientY - rightMouseStart.y;
+    const moved = Math.hypot(dx, dy);
+    const held = performance.now() - rightMouseStart.time;
+    if(!rightPanStarted && moved > RIGHT_PAN_MOVE_PX && held >= RIGHT_PAN_DELAY_MS){
+      rightPanStarted = true;
+      rightPanSuppressContext = true;
+      isPanning = true;
+      panStart = {x:rightMouseStart.x, y:rightMouseStart.y, px:rightMouseStart.px, py:rightMouseStart.py};
+      shell.classList.add("dragging");
+      hideMenus();
+    }
+    if(rightPanStarted){
+      pan.x = panStart.px + dx;
+      pan.y = panStart.py + dy;
+      targetPan.x = pan.x;
+      targetPan.y = pan.y;
+      applyPan();
+      return;
+    }
+  }
+  if(connecting){ connecting.mouse=stagePoint(e.clientX,e.clientY); renderWires({a:nodeCenter(connecting.from,connecting.fromPin),b:connecting.mouse}); return; }
+  if(selectingBox){ selectionCurrentScreen = {x:e.clientX, y:e.clientY}; showSelectionBox(); return; }
+  if(draggingNode){
+    const dx=(e.clientX-groupDragStart.mx) / zoom;
+    const dy=(e.clientY-groupDragStart.my) / zoom;
+    groupDragStart.nodes.forEach(start=>{
+      const n=getNode(start.id);
+      if(n){ n.x=start.x+dx; n.y=start.y+dy; clampNode(n); }
+    });
+    render();
+    return;
+  }
+  if(isPanning){ pan.x=panStart.px+(e.clientX-panStart.x); pan.y=panStart.py+(e.clientY-panStart.y); applyPan(); }
+});
+
+document.addEventListener("mouseup",e=>{
+  if(connecting){
+    const input=e.target.closest(".pin.input");
+    if(input){ const to=input.closest(".node").dataset.id; if(to!==connecting.from) wires.push({from:connecting.from, fromPin:connecting.fromPin, to}); }
+    connecting=null; render();
+  }
+  if(selectingBox){
+    finishSelectionBox(e.ctrlKey || e.metaKey);
+    selectingBox=false;
+    render();
+  }
+  if(e.button === 2){
+    const start = rightMouseStart;
+    const wasPanning = rightPanStarted || isPanning;
+    const moved = start ? Math.hypot(e.clientX - start.x, e.clientY - start.y) : 0;
+
+    rightMouseDown = false;
+    rightMouseStart = null;
+    clearTimeout(rightPanTimer);
+    rightPanTimer = null;
+    rightPanStarted = false;
+    rightPanSuppressContext = false;
+    isPanning = false;
+    shell.classList.remove("dragging");
+
+    if(start && !wasPanning && moved <= RIGHT_PAN_MOVE_PX){
+      showEditorContextMenu(start.target, start.x, start.y);
+    }
+    e.preventDefault();
+    return;
+  }
+  draggingNode=null; draggingGroup=false; groupDragStart=null; isPanning=false; shell.classList.remove("dragging");
+});
+
+
+wireLayer.addEventListener("click", e=>{
+  const hit = e.target.closest && e.target.closest(".wire-hit");
+  if(!hit) return;
+  const index = Number(hit.dataset.wireIndex);
+  if(Number.isInteger(index)) deleteWire(index);
+});
+
+nodeLayer.addEventListener("input",updateField);
+nodeLayer.addEventListener("change",updateField);
+
+function updateField(e){
+  const nodeEl=e.target.closest(".node"); if(!nodeEl) return;
+  const n=getNode(nodeEl.dataset.id); if(!n) return;
+
+  const rank = e.target.dataset.rank;
+  if(rank){
+    pushHistory();
+    if(!Array.isArray(n.ranks)) n.ranks = [];
+    if(e.target.checked && !n.ranks.includes(rank)) n.ranks.push(rank);
+    if(!e.target.checked) n.ranks = n.ranks.filter(r => r !== rank);
+    renderInspector();
+    renderChecklist();
+    return;
+  }
+
+  const field=e.target.dataset.field; if(!field) return;
+  pushHistory();
+  if(e.target.type === "checkbox") n[field]=e.target.checked;
+  else n[field]=e.target.value;
+  if(field === "actionType" || field === "conditionType") render();
+  else { renderInspector(); renderChecklist(); }
+}
+
+nodeLayer.addEventListener("mousedown",e=>{
+  const nodeEl=e.target.closest(".node");
+  if(nodeEl && !e.target.closest(".pin") && !e.target.closest("input,textarea,select,button,label")){
+    if(e.shiftKey || e.ctrlKey || e.metaKey) addToSelection(nodeEl.dataset.id);
+    else if(!isSelected(nodeEl.dataset.id)) selectOnly(nodeEl.dataset.id);
+    renderInspector();
+    document.querySelectorAll(".node").forEach(el=>el.classList.toggle("selected",isSelected(el.dataset.id)));
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if(e.target.closest && e.target.closest("input,textarea,select")) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const key = e.key.toLowerCase();
+
+  if(mod && key === "a"){ e.preventDefault(); selectAllNodes(); return; }
+  if(mod && key === "z"){ e.preventDefault(); undo(); return; }
+  if(mod && key === "y"){ e.preventDefault(); redo(); return; }
+  if(mod && key === "c"){ e.preventDefault(); copySelectedNodes(); return; }
+  if(mod && key === "v"){ e.preventDefault(); pasteNodes(); return; }
+  if(mod && key === "x"){ e.preventDefault(); cutSelectedNodes(); return; }
+
+  if(e.key === "Delete" || e.key === "Backspace"){
+    e.preventDefault();
+    deleteSelectedNodes();
+  }
+});
+
+function loadBlank(){
+  resetInteractionState();
+  pushHistory();
+  nextId=1;
+  wires=[];
+  clearSelection();
+  nodes=[defaultNode("origin",80,390)];
+  render();
+}
+
+function autoConnectSelected(){
+  resetInteractionState();
+  hideMenus();
+
+  const selected = [...selectedNodeIds]
+    .map(getNode)
+    .filter(Boolean)
+    .filter(n => n.type !== "comment")
+    .sort((a,b) => a.x - b.x);
+
+  if(selected.length < 2){
+    showToast("Select at least two non-comment nodes to auto connect.");
+    return;
+  }
+
+  const wouldCreate = [];
+
+  for(let i = 0; i < selected.length - 1; i++){
+    const from = selected[i];
+    const to = selected[i + 1];
+    if(from.id === to.id) continue;
+
+    // Pippi/Mushi scripts are horizontal. ConditionNodes auto-connect through TRUE.
+    const fromPin = from.type === "condition" ? "true" : "output";
+
+    const outputAlreadyUsed = wires.some(w => w.from === from.id && w.fromPin === fromPin);
+    const inputAlreadyUsed = wires.some(w => w.to === to.id);
+    const duplicate = wires.some(w => w.from === from.id && w.fromPin === fromPin && w.to === to.id);
+
+    if(outputAlreadyUsed || inputAlreadyUsed || duplicate) continue;
+    wouldCreate.push({from:from.id, fromPin, to:to.id});
+  }
+
+  if(wouldCreate.length){
+    pushHistory();
+    wires.push(...wouldCreate);
+    render();
+  }
+
+  const conditionCount = selected.filter(n => n.type === "condition").length;
+  let msg = wouldCreate.length
+    ? `Auto Connect completed.\n${wouldCreate.length} connection${wouldCreate.length === 1 ? "" : "s"} created.`
+    : "Auto Connect did not create new connections.";
+
+  if(conditionCount){
+    msg += `\n\n${conditionCount} Condition Node${conditionCount === 1 ? " was" : "s were"} connected through TRUE output.`;
+  }
+
+  showToast(msg);
+}
+
+function autoLayoutNodes(){
+  resetInteractionState();
+  hideMenus();
+  pushHistory();
+  getOriginNode();
+
+  // Pippi/Mushi scripts are horizontal. Auto Layout always places every node
+  // in one left-to-right line, including nodes that are not connected yet.
+  const origin = getNode(ORIGIN_ID);
+  const ordered = [
+    origin,
+    ...nodes
+      .filter(n => n.id !== ORIGIN_ID)
+      .sort((a,b) => a.x - b.x)
+  ].filter(Boolean);
+
+  const startX = 80;
+  const startY = 390;
+  const spacing = 370;
+
+  ordered.forEach((n, index) => {
+    n.x = startX + index * spacing;
+    n.y = startY;
+    clampNode(n);
+  });
+
+  render();
+  centerToOrigin();
+  showToast("Auto Layout completed. All nodes were placed in one horizontal line.");
+}
+
+
+function exportPng(){
+  resetInteractionState();
+  hideMenus();
+  const exportNodes = nodes.slice().sort((a,b) => (a.y - b.y) || (a.x - b.x));
+  if(!exportNodes.length){ showToast("Nothing to export."); return; }
+
+  const padding = 120;
+  const minX = Math.min(...exportNodes.map(n => n.x)) - padding;
+  const minY = Math.min(...exportNodes.map(n => n.y)) - padding;
+  const maxX = Math.max(...exportNodes.map(n => n.x + NODE_W)) + padding;
+  const maxY = Math.max(...exportNodes.map(n => n.y + NODE_H)) + padding;
+  const w = Math.max(800, Math.ceil(maxX - minX));
+  const h = Math.max(500, Math.ceil(maxY - minY));
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#171614";
+  ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle = "rgba(255,255,255,.08)";
+  ctx.lineWidth = 1;
+  for(let x=0; x<w; x+=32){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for(let y=0; y<h; y+=32){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+
+  function pos(n){ return {x:n.x-minX, y:n.y-minY}; }
+  ctx.strokeStyle = "#e56b2f";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "round";
+  wires.forEach(wireData => {
+    const from = getNode(wireData.from);
+    const to = getNode(wireData.to);
+    if(!from || !to) return;
+    const a = nodeCenter(from.id, wireData.fromPin || "output");
+    const b = nodeCenter(to.id, "input");
+    const x1 = a.x - minX, y1 = a.y - minY, x2 = b.x - minX, y2 = b.y - minY;
+    const mid = x1 + ((x2-x1)/2);
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.bezierCurveTo(mid,y1,mid,y2,x2,y2);
+    ctx.stroke();
+  });
+
+  const colors = {
+    origin:["#61d99d", "#3b946e"], condition:["#ee9a83", "#bd6551"], dialogue:["#7ed2ee", "#3f8ea9"],
+    option:["#47d1d4", "#25888c"], action:["#e3c45a", "#a8892f"], wait:["#c878df", "#8a51a0"],
+    bounce:["#686d76", "#383c44"], randomiser:["#8d9099", "#5b5e67"], comment:["#bdbdbd", "#898989"]
+  };
+  ctx.font = "bold 15px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  exportNodes.forEach(n => {
+    const p = pos(n);
+    const pair = colors[n.type] || colors.comment;
+    const grad = ctx.createLinearGradient(p.x,p.y,p.x,p.y+NODE_H);
+    grad.addColorStop(0,pair[0]); grad.addColorStop(1,pair[1]);
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "rgba(0,0,0,.8)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(p.x,p.y,NODE_W,NODE_H,8);
+    ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(0,0,0,.35)";
+    ctx.beginPath(); ctx.moveTo(p.x,p.y+30); ctx.lineTo(p.x+NODE_W,p.y+30); ctx.stroke();
+    ctx.fillStyle = "#151515";
+    ctx.fillText(NODE_TITLES[n.type] || n.type, p.x+NODE_W/2, p.y+15);
+    ctx.font = "13px Arial";
+    const summary = n.type === "action" ? actionSummary(n) : n.type === "condition" ? conditionSummary(n) : n.type === "dialogue" || n.type === "option" || n.type === "comment" ? String(n.text || "").slice(0,42) : "";
+    ctx.fillText(summary, p.x+NODE_W/2, p.y+58);
+    ctx.font = "bold 15px Arial";
+  });
+
+  canvas.toBlob(blob => {
+    if(!blob){ showToast("PNG export failed."); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "mushi-script-studio.png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("PNG exported.");
+  }, "image/png");
+}
+
+function saveScript(){
+  const payload = {
+    version: "Mushi Script Studio v2.5",
+    savedAt: new Date().toISOString(),
+    nodes,
+    wires,
+    nextId
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "mushi-script-studio-script.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function triggerLoadScript(){
+  document.getElementById("loadFileInput").click();
+}
+
+function loadScriptFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const payload = JSON.parse(reader.result);
+      if(!Array.isArray(payload.nodes) || !Array.isArray(payload.wires)) throw new Error("Invalid file");
+      pushHistory();
+      nodes = payload.nodes;
+      wires = payload.wires;
+      nextId = Number(payload.nextId) || 1;
+      clearSelection();
+      getOriginNode();
+      render();
+      centerToOrigin();
+    }catch(err){
+      showToast("Could not load this script file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById("loadFileInput").addEventListener("change", e => {
+  loadScriptFile(e.target.files[0]);
+  e.target.value = "";
+});
+
+
+renderLog();
+applyPan();
+loadBlank();
+undoStack = [];
+redoStack = [];
+</script>
+</body>
+</html>
